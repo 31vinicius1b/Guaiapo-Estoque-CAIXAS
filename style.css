@@ -1,0 +1,32 @@
+/* Fundo degradê rosa característico da Gela Boca */
+body {
+    background: linear-gradient(180deg, #f52887 0%, #e01b76 50%, #c71265 100%);
+    min-height: 100vh;
+}
+
+/* Padrão sutil de bolinhas no fundo */
+.bg-pattern {
+    background-image: radial-gradient(rgba(255, 255, 255, 0.16) 2px, transparent 2px);
+    background-size: 28px 28px;
+}
+
+/* Animação suave nos espaços do freezer */
+.freezer-slot {
+    transition: all 0.2s cubic-bezier(0.4, 0, 0.2, 1);
+}
+
+.freezer-slot:hover {
+    transform: translateY(-2px);
+    box-shadow: 0 10px 15px -3px rgba(245, 40, 135, 0.25);
+}
+
+.freezer-slot:active {
+    transform: scale(0.98);
+}
+
+/* Previne zoom automático no iOS/Android ao tocar nos campos no celular */
+@media screen and (max-width: 768px) {
+    input, select, textarea {
+        font-size: 16px !important;
+    }
+}
