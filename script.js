@@ -1,30 +1,5 @@
-// Configuração das fontes e paleta de cores rosa no Tailwind CSS
-tailwind.config = {
-    theme: {
-        extend: {
-            fontFamily: {
-                sans: ['Inter', 'sans-serif'],
-                display: ['Fredoka', 'sans-serif'],
-            },
-            colors: {
-                gbPink: {
-                    50: '#fff0f7',
-                    100: '#ffe3f0',
-                    200: '#ffc6e2',
-                    300: '#ff99cc',
-                    400: '#ff6eb4',
-                    500: '#f52887',
-                    600: '#d9166e',
-                    700: '#b30d56',
-                    800: '#8f0a44',
-                }
-            }
-        }
-    }
-};
-
-// Chave para salvar no LocalStorage
-const STORAGE_KEY = 'gela_boca_freezers_v7';
+// Chave para salvar no LocalStorage (v8: Freezers 01 e 04 com motor à direita)
+const STORAGE_KEY = 'gela_boca_freezers_v8';
 
 // Helper para gerar 8 espaços vazios
 function createEmptySlots() {
@@ -37,29 +12,33 @@ function createEmptySlots() {
     }));
 }
 
-// Estado inicial padrão com os 4 freezers da loja totalmente limpos
+// Estado inicial padrão com os 4 freezers da loja totalmente limpos (Freezers 01 e 04 com motor à direita)
 const defaultFreezers = [
     {
         id: 'f1',
         name: 'Freezer 01',
+        motorSide: 'right',
         topBox: { product: '', category: 'vazio', status: 'vazio', note: '' },
         slots: createEmptySlots()
     },
     {
         id: 'f2',
         name: 'Freezer 02',
+        motorSide: 'left',
         topBox: { product: '', category: 'vazio', status: 'vazio', note: '' },
         slots: createEmptySlots()
     },
     {
         id: 'f3',
         name: 'Freezer 03',
+        motorSide: 'left',
         topBox: { product: '', category: 'vazio', status: 'vazio', note: '' },
         slots: createEmptySlots()
     },
     {
         id: 'f4',
         name: 'Freezer 04',
+        motorSide: 'right',
         topBox: { product: '', category: 'vazio', status: 'vazio', note: '' },
         slots: createEmptySlots()
     }
@@ -73,6 +52,7 @@ const defaultKitchenFlavors = [];
 // =========================================================================
 const FLAVOR_DICTIONARY_KEY = 'gela_boca_flavor_dictionary_v4';
 
+// Catálogo oficial exato da loja com suas respectivas linhas
 const baseFlavorLibrary = [
     // TRADICIONAIS
     { name: 'Abacaxi', category: 'tradicionais' },
@@ -312,9 +292,12 @@ function loadFromStorage() {
             freezers = parsed.freezers || JSON.parse(JSON.stringify(defaultFreezers));
             kitchenFlavors = parsed.kitchenFlavors || JSON.parse(JSON.stringify(defaultKitchenFlavors));
             
-            freezers.forEach(f => {
+            freezers.forEach((f, idx) => {
                 if (!f.topBox) {
                     f.topBox = { product: '', category: 'vazio', status: 'vazio', note: '' };
+                }
+                if (!f.motorSide) {
+                    f.motorSide = (idx === 0 || idx === 3) ? 'right' : 'left';
                 }
             });
         } else {
@@ -406,28 +389,39 @@ function renderFreezers(searchQuery = '') {
     freezers.forEach((freezer, fIndex) => {
         const freezerEl = document.createElement('section');
         freezerEl.className = 'bg-white rounded-3xl shadow-2xl border-4 border-gbPink-300 overflow-hidden transition-all';
+        const isMotorRight = freezer.motorSide === 'right';
 
         const headerHtml = `
             <div class="bg-gradient-to-r from-gbPink-500 to-gbPink-600 px-5 py-3 flex items-center justify-between text-white border-b-4 border-gbPink-300">
-                <div class="flex items-center gap-2.5 flex-grow">
-                    <span class="bg-white text-gbPink-600 font-display font-bold text-sm px-3 py-1 rounded-xl shadow-sm">
+                <div class="flex items-center gap-2.5 flex-grow min-w-0">
+                    <span class="bg-white text-gbPink-600 font-display font-bold text-sm px-3 py-1 rounded-xl shadow-sm shrink-0">
                         #${fIndex + 1}
                     </span>
                     <input 
                         type="text" 
                         value="${freezer.name}" 
                         onchange="updateFreezerName('${freezer.id}', this.value)"
-                        class="bg-transparent font-display font-bold text-lg sm:text-xl text-white placeholder-white/70 focus:outline-none focus:bg-white/20 rounded-lg px-2 py-0.5 w-full"
+                        class="bg-transparent font-display font-bold text-lg sm:text-xl text-white placeholder-white/70 focus:outline-none focus:bg-white/20 rounded-lg px-2 py-0.5 w-full min-w-0"
                         title="Clique para renomear este freezer"
                     >
                 </div>
-                <button 
-                    onclick="deleteFreezer('${freezer.id}')" 
-                    title="Remover Freezer"
-                    class="ml-2 w-8 h-8 rounded-xl bg-white/15 hover:bg-slate-900 text-white flex items-center justify-center transition-colors shrink-0 cursor-pointer"
-                >
-                    <i class="fa-solid fa-trash-can text-sm"></i>
-                </button>
+                <div class="flex items-center gap-1.5 ml-2 shrink-0">
+                    <button 
+                        onclick="toggleFreezerMotor('${freezer.id}')" 
+                        title="Inverter lado do motor (Esquerda / Direita)"
+                        class="px-2.5 h-8 rounded-xl bg-white/15 hover:bg-white/30 text-white text-xs font-bold flex items-center gap-1.5 transition-colors cursor-pointer"
+                    >
+                        <i class="fa-solid fa-arrows-left-right"></i>
+                        <span class="hidden sm:inline">Motor ${isMotorRight ? 'Dir.' : 'Esq.'}</span>
+                    </button>
+                    <button 
+                        onclick="deleteFreezer('${freezer.id}')" 
+                        title="Remover Freezer"
+                        class="w-8 h-8 rounded-xl bg-white/15 hover:bg-slate-900 text-white flex items-center justify-center transition-colors cursor-pointer"
+                    >
+                        <i class="fa-solid fa-trash-can text-sm"></i>
+                    </button>
+                </div>
             </div>
         `;
 
@@ -458,7 +452,7 @@ function renderFreezers(searchQuery = '') {
                     ${isEmpty ? 'bg-slate-50/90 border-dashed border-slate-300 hover:border-gbPink-400' : 'bg-white border-gbPink-200 hover:border-gbPink-500 shadow-xs'}"
                 >
                     <div class="flex items-center justify-between gap-1 mb-1.5">
-                        <span class="w-6 h-6 rounded-lg ${slot.number === 1 ? 'bg-gbPink-600 text-white' : (slot.number === 8 ? 'bg-gbPink-400 text-white' : 'bg-slate-800 text-white')} font-display font-bold text-xs flex items-center justify-center shadow-xs">
+                        <span class="w-6 h-6 rounded-lg ${(isMotorRight ? slot.number === 4 : slot.number === 1) ? 'bg-gbPink-600 text-white' : ((isMotorRight ? slot.number === 5 : slot.number === 8) ? 'bg-gbPink-400 text-white' : 'bg-slate-800 text-white')} font-display font-bold text-xs flex items-center justify-center shadow-xs">
                             ${slot.number}
                         </span>
                         <span title="${visuals.status.fullDesc}" class="text-[11px] font-extrabold px-2 py-0.5 rounded-full border ${visuals.status.badge} flex items-center gap-1">
@@ -474,10 +468,10 @@ function renderFreezers(searchQuery = '') {
                             </p>
                         ` : `
                             <div class="flex items-start gap-1.5">
-                                <span class="text-base sm:text-lg leading-none mt-0.5 shrink-0">${visuals.icon}</span>
-                                <p class="font-bold text-slate-800 text-xs sm:text-sm leading-snug line-clamp-2">${slot.product}</p>
+                                <span class="text-base sm:text-lg leading-none mt-0.5 shrink-0">\${visuals.icon}</span>
+                                <p class="font-bold text-slate-800 text-xs sm:text-sm leading-snug line-clamp-2">\${slot.product}</p>
                             </div>
-                            ${slot.note ? `<p class="text-[10px] sm:text-[11px] text-gbPink-700 bg-gbPink-50 border border-gbPink-100 rounded px-1.5 py-0.5 mt-1.5 line-clamp-1">${slot.note}</p>` : ''}
+                            \${slot.note ? `<p class="text-[10px] sm:text-[11px] text-gbPink-700 bg-gbPink-50 border border-gbPink-100 rounded px-1.5 py-0.5 mt-1.5 line-clamp-1">${slot.note}</p>` : ''}
                         `}
                     </div>
                 </div>
@@ -505,10 +499,10 @@ function renderFreezers(searchQuery = '') {
                                     </span>
                                 ` : `
                                     <div class="flex items-center gap-1.5 min-w-0">
-                                        <span class="text-base sm:text-lg">${topVisuals.icon}</span>
-                                        <span class="font-bold text-slate-800 text-sm sm:text-base truncate">${topBox.product}</span>
+                                        <span class="text-base sm:text-lg">\${topVisuals.icon}</span>
+                                        <span class="font-bold text-slate-800 text-sm sm:text-base truncate">\${topBox.product}</span>
                                     </div>
-                                    ${topBox.note ? `<span class="text-[11px] sm:text-xs text-slate-600 bg-white px-2 py-0.5 rounded-md border border-gbPink-200">${topBox.note}</span>` : ''}
+                                    \${topBox.note ? `<span class="text-[11px] sm:text-xs text-slate-600 bg-white px-2 py-0.5 rounded-md border border-gbPink-200">${topBox.note}</span>` : ''}
                                 `}
                             </div>
                             <span title="${topVisuals.status.fullDesc}" class="text-xs font-extrabold px-2.5 py-1 rounded-full border ${topVisuals.status.badge} flex items-center gap-1.5 shrink-0 ml-auto sm:ml-0">
@@ -520,7 +514,7 @@ function renderFreezers(searchQuery = '') {
 
                     <div class="grid grid-cols-1 md:grid-cols-12">
                         
-                        <div class="md:col-span-3 bg-slate-800 text-white border-b-4 md:border-b-0 md:border-r-4 border-slate-800 px-3 py-2.5 md:p-3 flex flex-row md:flex-col items-center justify-between md:justify-center text-left md:text-center relative overflow-hidden">
+                        <div class="md:col-span-3 ${isMotorRight ? 'md:order-2 border-b-4 md:border-b-0 md:border-l-4' : 'md:order-1 border-b-4 md:border-b-0 md:border-r-4'} bg-slate-800 text-white border-slate-800 px-3 py-2.5 md:p-3 flex flex-row md:flex-col items-center justify-between md:justify-center text-left md:text-center relative overflow-hidden">
                             <div class="hidden md:block w-full space-y-1.5 opacity-30 mb-3">
                                 <div class="h-1 bg-gbPink-400 rounded-full w-3/4 mx-auto"></div>
                                 <div class="h-1 bg-gbPink-400 rounded-full w-3/4 mx-auto"></div>
@@ -533,12 +527,12 @@ function renderFreezers(searchQuery = '') {
                                 </div>
                                 <div>
                                     <span class="font-display font-bold text-sm md:text-base tracking-wider text-gbPink-400 uppercase block">MOTOR</span>
-                                    <span class="text-[10px] text-slate-300 md:text-slate-400 block leading-tight">Degrau / Lado Esquerdo</span>
+                                    <span class="text-[10px] text-slate-300 md:text-slate-400 block leading-tight">Degrau / ${isMotorRight ? 'Lado Direito' : 'Lado Esquerdo'}</span>
                                 </div>
                             </div>
 
                             <span class="md:hidden text-[10px] font-semibold bg-slate-700/80 text-gbPink-200 px-2 py-1 rounded-lg border border-slate-600">
-                                Caixa 1 encostada
+                                ${isMotorRight ? 'Caixa 4 encostada' : 'Caixa 1 encostada'}
                             </span>
 
                             <div class="hidden md:block w-full space-y-1.5 opacity-30 mt-3">
@@ -547,7 +541,7 @@ function renderFreezers(searchQuery = '') {
                             </div>
                         </div>
 
-                        <div class="md:col-span-9 p-2 sm:p-2.5 bg-gbPink-50/40 flex flex-col gap-2 sm:gap-2.5">
+                        <div class="md:col-span-9 ${isMotorRight ? 'md:order-1' : 'md:order-2'} p-2 sm:p-2.5 bg-gbPink-50/40 flex flex-col gap-2 sm:gap-2.5">
                             <div>
                                 <span class="sm:hidden text-[10px] font-bold uppercase tracking-wider text-gbPink-600 px-1 mb-1 block">Fileira Superior (1 ao 4)</span>
                                 <div class="grid grid-cols-2 sm:grid-cols-4 gap-2">
@@ -566,8 +560,13 @@ function renderFreezers(searchQuery = '') {
                 </div>
 
                 <div class="flex flex-wrap items-center justify-between gap-1 mt-2 px-1 text-[11px] font-semibold text-slate-500">
-                    <span><i class="fa-solid fa-arrow-left text-gbPink-600"></i> Caixa 1 e 5 perto do motor</span>
-                    <span>Caixa 4 e 8 mais distantes <i class="fa-solid fa-arrow-right text-gbPink-400"></i></span>
+                    ${isMotorRight ? `
+                        <span><i class="fa-solid fa-arrow-left text-gbPink-400"></i> Caixa 1 e 5 mais distantes</span>
+                        <span>Caixa 4 e 8 perto do motor <i class="fa-solid fa-arrow-right text-gbPink-600"></i></span>
+                    ` : `
+                        <span><i class="fa-solid fa-arrow-left text-gbPink-600"></i> Caixa 1 e 5 perto do motor</span>
+                        <span>Caixa 4 e 8 mais distantes <i class="fa-solid fa-arrow-right text-gbPink-400"></i></span>
+                    `}
                 </div>
             </div>
         `;
@@ -618,7 +617,7 @@ function renderKitchenList(searchQuery = '') {
                             ${visuals.status.label}
                         </span>
                     </div>
-                    ${item.note ? `<span class="inline-block text-xs text-gbPink-700 bg-gbPink-100/80 px-2 py-0.5 rounded-md mt-1">${item.note}</span>` : ''}
+                    ${item.note ? `<span class="inline-block text-xs text-gbPink-700 bg-gbPink-100/80 px-2 py-0.5 rounded-md mt-1">\${item.note}</span>` : ''}
                 </div>
             </div>
             <div class="flex items-center gap-1.5 shrink-0">
@@ -723,15 +722,22 @@ function openEditModal(freezerId, slotIndex) {
     document.getElementById('modalFreezerBadge').textContent = freezer.name;
 
     let targetSlot;
+    const isMotorRight = freezer.motorSide === 'right';
     if (slotIndex === 'top') {
         targetSlot = freezer.topBox || { product: '', category: 'tradicionais', status: '1(+)', note: '' };
         document.getElementById('modalTitle').textContent = 'Caixas de Cima (Cestos Superiores)';
     } else {
         targetSlot = freezer.slots[slotIndex];
         let extraInfo = '';
-        if (targetSlot.number === 1) extraInfo = ' • Ao lado do motor';
-        if (targetSlot.number === 5) extraInfo = ' • Fundo ao lado do motor';
-        if (targetSlot.number === 8) extraInfo = ' • Canto inferior direito';
+        if (!isMotorRight) {
+            if (targetSlot.number === 1) extraInfo = ' • Ao lado do motor';
+            if (targetSlot.number === 5) extraInfo = ' • Fundo ao lado do motor';
+            if (targetSlot.number === 8) extraInfo = ' • Canto inferior direito';
+        } else {
+            if (targetSlot.number === 4) extraInfo = ' • Ao lado do motor';
+            if (targetSlot.number === 8) extraInfo = ' • Fundo ao lado do motor';
+            if (targetSlot.number === 5) extraInfo = ' • Canto inferior esquerdo';
+        }
         document.getElementById('modalTitle').textContent = `Espaço #${targetSlot.number}${extraInfo}`;
     }
 
@@ -762,182 +768,4 @@ function saveSlotData(event) {
     const freezerId = document.getElementById('editFreezerId').value;
     const rawSlotIndex = document.getElementById('editSlotIndex').value;
 
-    const freezer = freezers.find(f => f.id === freezerId);
-    if (!freezer) return;
-
-    const product = document.getElementById('productName').value.trim();
-    const category = document.getElementById('productCategory').value;
-    let status = document.getElementById('stockStatus').value;
-    const note = document.getElementById('productNote').value.trim();
-
-    if (!product) {
-        status = 'vazio';
-    } else {
-        learnFlavor(product, category);
-    }
-
-    if (rawSlotIndex === 'top') {
-        freezer.topBox = {
-            product,
-            category: product ? category : 'vazio',
-            status,
-            note
-        };
-        showToast('Caixas de Cima atualizadas!');
-    } else {
-        const slotIndex = parseInt(rawSlotIndex, 10);
-        freezer.slots[slotIndex] = {
-            ...freezer.slots[slotIndex],
-            product,
-            category: product ? category : 'vazio',
-            status,
-            note
-        };
-        showToast(`Espaço #${slotIndex + 1} atualizado!`);
-    }
-
-    saveToStorage();
-    renderFreezers(document.getElementById('searchInput').value.trim().toLowerCase());
-    closeEditModal();
-}
-
-function clearCurrentSlot() {
-    const freezerId = document.getElementById('editFreezerId').value;
-    const rawSlotIndex = document.getElementById('editSlotIndex').value;
-    const freezer = freezers.find(f => f.id === freezerId);
-    if (!freezer) return;
-
-    if (rawSlotIndex === 'top') {
-        freezer.topBox = { product: '', category: 'vazio', status: 'vazio', note: '' };
-        showToast('Caixas de Cima esvaziadas!');
-    } else {
-        const slotIndex = parseInt(rawSlotIndex, 10);
-        freezer.slots[slotIndex] = {
-            number: slotIndex + 1,
-            product: '',
-            category: 'vazio',
-            status: 'vazio',
-            note: ''
-        };
-        showToast(`Espaço #${slotIndex + 1} esvaziado!`);
-    }
-
-    saveToStorage();
-    renderFreezers(document.getElementById('searchInput').value.trim().toLowerCase());
-    closeEditModal();
-}
-
-function addFreezer() {
-    const nextNum = freezers.length + 1;
-    const newFreezer = {
-        id: 'f_' + Date.now(),
-        name: `Freezer ${String(nextNum).padStart(2, '0')} - Novo`,
-        topBox: { product: '', category: 'vazio', status: 'vazio', note: '' },
-        slots: Array.from({ length: 8 }, (_, i) => ({
-            number: i + 1,
-            product: '',
-            category: 'vazio',
-            status: 'vazio',
-            note: ''
-        }))
-    };
-
-    freezers.push(newFreezer);
-    saveToStorage();
-    renderFreezers();
-    showToast('Novo freezer adicionado!');
-}
-
-function updateFreezerName(freezerId, newName) {
-    const freezer = freezers.find(f => f.id === freezerId);
-    if (freezer && newName.trim()) {
-        freezer.name = newName.trim();
-        saveToStorage();
-        showToast('Nome do freezer atualizado!');
-    }
-}
-
-let pendingDeleteId = null;
-function deleteFreezer(freezerId) {
-    if (pendingDeleteId !== freezerId) {
-        pendingDeleteId = freezerId;
-        showToast('Clique novamente na lixeira para confirmar exclusão.');
-        setTimeout(() => { pendingDeleteId = null; }, 3500);
-        return;
-    }
-    freezers = freezers.filter(f => f.id !== freezerId);
-    pendingDeleteId = null;
-    saveToStorage();
-    renderFreezers();
-    showToast('Freezer removido!');
-}
-
-let pendingClearAll = false;
-function clearAllFreezers() {
-    if (!pendingClearAll) {
-        pendingClearAll = true;
-        showToast('Clique novamente em "Limpar Tudo" para esvaziar todos os freezers.');
-        setTimeout(() => { pendingClearAll = false; }, 3500);
-        return;
-    }
-    freezers.forEach(f => {
-        f.topBox = { product: '', category: 'vazio', status: 'vazio', note: '' };
-        f.slots = createEmptySlots();
-    });
-    kitchenFlavors = [];
-    pendingClearAll = false;
-    saveToStorage();
-    renderAll(document.getElementById('searchInput').value.trim().toLowerCase());
-    showToast('Todos os freezers e a cozinha foram limpos!');
-}
-
-function openExportModal() {
-    document.getElementById('backupJsonArea').value = JSON.stringify({ freezers, kitchenFlavors });
-    const modal = document.getElementById('exportModal');
-    modal.classList.remove('hidden');
-    modal.classList.add('flex');
-}
-
-function closeExportModal() {
-    const modal = document.getElementById('exportModal');
-    modal.classList.add('hidden');
-    modal.classList.remove('flex');
-}
-
-function copyBackupData() {
-    const textarea = document.getElementById('backupJsonArea');
-    textarea.select();
-    document.execCommand('copy');
-    showToast('Código copiado! Cole no WhatsApp para salvar.');
-}
-
-function importBackupData() {
-    try {
-        const raw = document.getElementById('backupJsonArea').value.trim();
-        const parsed = JSON.parse(raw);
-        if (parsed && Array.isArray(parsed.freezers)) {
-            freezers = parsed.freezers;
-            kitchenFlavors = Array.isArray(parsed.kitchenFlavors) ? parsed.kitchenFlavors : [];
-            saveToStorage();
-            renderAll();
-            closeExportModal();
-            showToast('Mapeamento restaurado com sucesso!');
-        } else {
-            showToast('Formato de código inválido.');
-        }
-    } catch (e) {
-        showToast('Erro ao ler código de backup.');
-    }
-}
-
-let toastTimeout;
-function showToast(msg) {
-    const toast = document.getElementById('toast');
-    document.getElementById('toastMessage').textContent = msg;
-    toast.classList.remove('translate-y-20', 'opacity-0');
-    
-    clearTimeout(toastTimeout);
-    toastTimeout = setTimeout(() => {
-        toast.classList.add('translate-y-20', 'opacity-0');
-    }, 3000);
-}
+    const freezer =
