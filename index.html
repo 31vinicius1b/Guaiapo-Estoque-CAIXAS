@@ -6,11 +6,37 @@
     <title>Mapeamento de Freezers - Gela Boca</title>
     <!-- Carregando Tailwind CSS -->
     <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Configuração obrigatória das cores rosa ANTES de renderizar a página -->
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    fontFamily: {
+                        sans: ['Inter', 'sans-serif'],
+                        display: ['Fredoka', 'sans-serif'],
+                    },
+                    colors: {
+                        gbPink: {
+                            50: '#fff0f7',
+                            100: '#ffe3f0',
+                            200: '#ffc6e2',
+                            300: '#ff99cc',
+                            400: '#ff6eb4',
+                            500: '#f52887',
+                            600: '#d9166e',
+                            700: '#b30d56',
+                            800: '#8f0a44',
+                        }
+                    }
+                }
+            }
+        }
+    </script>
     <!-- Carregando Fontes do Google (Fredoka e Inter) -->
     <link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600;700&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
     <!-- Ícones FontAwesome -->
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
-    <!-- Link para o seu arquivo CSS separado -->
+    <!-- Link para o arquivo CSS separado -->
     <link rel="stylesheet" href="style.css">
 </head>
 <body class="bg-pattern text-slate-800 antialiased selection:bg-gbPink-400 selection:text-white pb-24">
@@ -107,7 +133,7 @@
             </div>
             <div class="flex flex-wrap items-center gap-2 text-[11px] sm:text-xs font-semibold">
                 <span class="flex items-center gap-1.5 px-2.5 py-1 rounded-lg bg-slate-800 text-white">
-                    <i class="fa-solid fa-gears text-gbPink-400"></i> Motor (Esq.)
+                    <i class="fa-solid fa-gears text-gbPink-400"></i> Motor (Esq. / Dir.)
                 </span>
                 <span class="flex items-center gap-1.5 px-2.5 py-1 rounded-lg bg-gbPink-50 text-gbPink-700 border border-gbPink-200">
                     <span class="w-2 h-2 rounded-full bg-gbPink-500"></span> 1-4 (Meio) • 5-8 (Fundo)
@@ -193,194 +219,4 @@
                     >
                     <button 
                         type="submit" 
-                        class="sm:col-span-2 lg:col-span-1 px-5 py-3 sm:py-2.5 bg-gbPink-500 hover:bg-gbPink-600 active:scale-95 text-white font-bold text-sm rounded-xl shadow-md shadow-gbPink-500/25 transition-all flex items-center justify-center gap-2 cursor-pointer shrink-0"
-                    >
-                        <i class="fa-solid fa-plus"></i>
-                        <span>Adicionar Sabor</span>
-                    </button>
-                </form>
-            </div>
-
-            <!-- Lista de Sabores da Cozinha -->
-            <div class="p-3.5 sm:p-6">
-                <ul id="kitchenFlavorsList" class="divide-y divide-gbPink-100">
-                    <!-- Itens renderizados via JS -->
-                </ul>
-            </div>
-        </div>
-    </section>
-
-    <!-- Modal para Editar Conteúdo da Caixa (Slot) -->
-    <div id="editModal" class="fixed inset-0 z-50 hidden items-end sm:items-center justify-center bg-slate-900/60 backdrop-blur-sm p-0 sm:p-4">
-        <div class="bg-white rounded-t-3xl sm:rounded-3xl max-w-md w-full p-5 sm:p-6 shadow-2xl border-t-4 sm:border-4 border-gbPink-400 transform transition-all max-h-[92vh] overflow-y-auto">
-            <!-- Puxador visual para celular -->
-            <div class="w-12 h-1.5 bg-slate-200 rounded-full mx-auto mb-3 sm:hidden"></div>
-            
-            <!-- Cabeçalho Limpo do Modal -->
-            <div class="flex items-center justify-between pb-3 border-b-2 border-gbPink-100">
-                <div class="flex items-center gap-3">
-                    <div class="w-10 h-10 rounded-2xl bg-gbPink-500 text-white flex items-center justify-center shadow-sm">
-                        <i class="fa-solid fa-ice-cream text-lg"></i>
-                    </div>
-                    <div>
-                        <span id="modalFreezerBadge" class="text-[11px] font-bold uppercase tracking-wider text-gbPink-600 bg-gbPink-50 px-2 py-0.5 rounded-md border border-gbPink-200">Freezer 01</span>
-                        <h2 id="modalTitle" class="font-display text-lg font-bold text-slate-800 leading-tight mt-0.5">Espaço #1</h2>
-                    </div>
-                </div>
-                <button type="button" onclick="closeEditModal()" class="w-9 h-9 rounded-full bg-slate-100 hover:bg-rose-100 text-slate-500 hover:text-rose-600 flex items-center justify-center transition-colors cursor-pointer">
-                    <i class="fa-solid fa-xmark"></i>
-                </button>
-            </div>
-
-            <form id="editForm" onsubmit="saveSlotData(event)" class="mt-4 space-y-4">
-                <input type="hidden" id="editFreezerId">
-                <input type="hidden" id="editSlotIndex">
-                <input type="hidden" id="productCategory" value="tradicionais">
-                <input type="hidden" id="stockStatus" value="1(+)">
-
-                <!-- Campo de Sabor com Sugestão Inteligente -->
-                <div class="relative">
-                    <label class="flex items-center justify-between text-xs font-bold uppercase tracking-wide text-slate-600 mb-1.5">
-                        <span>Sabor da Caixa 10L</span>
-                        <span class="text-[11px] font-semibold text-gbPink-500 normal-case"><i class="fa-solid fa-wand-magic-sparkles"></i> Corretor ativo</span>
-                    </label>
-                    <input 
-                        type="text" 
-                        id="productName" 
-                        autocomplete="off"
-                        placeholder="Digite o sabor (ex: Chocolate, Açaí, Morango...)" 
-                        class="w-full px-4 py-3 rounded-2xl border-2 border-gbPink-200 bg-gbPink-50/30 focus:bg-white focus:border-gbPink-500 focus:outline-none text-sm font-bold text-slate-800 transition-colors"
-                    >
-                    <!-- Dropdown de Sugestões de Sabores (Modal) -->
-                    <div id="modalSuggestions" class="hidden absolute left-0 right-0 top-full mt-1.5 bg-white border-2 border-gbPink-400 rounded-2xl shadow-2xl z-30 max-h-48 overflow-y-auto divide-y divide-gbPink-50"></div>
-                </div>
-
-                <!-- Seleção Visual de Linha (Botões Rápidos) -->
-                <div>
-                    <label class="block text-xs font-bold uppercase tracking-wide text-slate-600 mb-1.5">Linha do Sorvete</label>
-                    <div class="grid grid-cols-2 sm:grid-cols-3 gap-2" id="categoryButtonsGrid">
-                        <button type="button" data-cat="tradicionais" onclick="selectModalCategory('tradicionais')" class="cat-btn px-2.5 py-2.5 sm:py-2 rounded-xl border-2 text-xs font-bold flex items-center justify-center gap-1.5 transition-all cursor-pointer">
-                            <span>🍨</span><span>TRADICIONAIS</span>
-                        </button>
-                        <button type="button" data-cat="supers" onclick="selectModalCategory('supers')" class="cat-btn px-2.5 py-2.5 sm:py-2 rounded-xl border-2 text-xs font-bold flex items-center justify-center gap-1.5 transition-all cursor-pointer">
-                            <span>🍫</span><span>SUPERS</span>
-                        </button>
-                        <button type="button" data-cat="zerissimos" onclick="selectModalCategory('zerissimos')" class="cat-btn px-2.5 py-2.5 sm:py-2 rounded-xl border-2 text-xs font-bold flex items-center justify-center gap-1.5 transition-all cursor-pointer">
-                            <span>🌿</span><span>ZERISSIMOS</span>
-                        </button>
-                        <button type="button" data-cat="sorbes" onclick="selectModalCategory('sorbes')" class="cat-btn px-2.5 py-2.5 sm:py-2 rounded-xl border-2 text-xs font-bold flex items-center justify-center gap-1.5 transition-all cursor-pointer">
-                            <span>🍋</span><span>SORBES</span>
-                        </button>
-                        <button type="button" data-cat="acai" onclick="selectModalCategory('acai')" class="cat-btn px-2.5 py-2.5 sm:py-2 rounded-xl border-2 text-xs font-bold flex items-center justify-center gap-1.5 transition-all cursor-pointer col-span-2">
-                            <span>🫐</span><span>AÇAÍ</span>
-                        </button>
-                    </div>
-                </div>
-
-                <!-- Seleção Visual da Medição Oficial (1(+), 1, 0, 0(-)) -->
-                <div>
-                    <label class="block text-xs font-bold uppercase tracking-wide text-slate-600 mb-1.5">Nível da Caixa 10L</label>
-                    <div class="grid grid-cols-2 gap-2" id="statusButtonsGrid">
-                        <button type="button" data-status="1(+)" onclick="selectModalStatus('1(+)')" class="status-btn p-2.5 rounded-xl border-2 text-left transition-all cursor-pointer">
-                            <div class="flex items-center gap-1.5 font-extrabold text-xs text-emerald-700">
-                                <span class="w-2 h-2 rounded-full bg-emerald-500"></span> 1(+)
-                            </div>
-                            <p class="text-[11px] text-slate-500 mt-0.5">Fechada / Intacta</p>
-                        </button>
-                        <button type="button" data-status="1" onclick="selectModalStatus('1')" class="status-btn p-2.5 rounded-xl border-2 text-left transition-all cursor-pointer">
-                            <div class="flex items-center gap-1.5 font-extrabold text-xs text-sky-700">
-                                <span class="w-2 h-2 rounded-full bg-sky-500"></span> 1
-                            </div>
-                            <p class="text-[11px] text-slate-500 mt-0.5">Aberta (+ da metade)</p>
-                        </button>
-                        <button type="button" data-status="0" onclick="selectModalStatus('0')" class="status-btn p-2.5 rounded-xl border-2 text-left transition-all cursor-pointer">
-                            <div class="flex items-center gap-1.5 font-extrabold text-xs text-amber-700">
-                                <span class="w-2 h-2 rounded-full bg-amber-400"></span> 0
-                            </div>
-                            <p class="text-[11px] text-slate-500 mt-0.5">Na metade</p>
-                        </button>
-                        <button type="button" data-status="0(-)" onclick="selectModalStatus('0(-)')" class="status-btn p-2.5 rounded-xl border-2 text-left transition-all cursor-pointer">
-                            <div class="flex items-center gap-1.5 font-extrabold text-xs text-rose-700">
-                                <span class="w-2 h-2 rounded-full bg-rose-500"></span> 0(-)
-                            </div>
-                            <p class="text-[11px] text-slate-500 mt-0.5">Menos da metade</p>
-                        </button>
-                    </div>
-                </div>
-
-                <!-- Observação -->
-                <div>
-                    <label class="block text-xs font-bold uppercase tracking-wide text-slate-600 mb-1.5">Observação (Opcional)</label>
-                    <input 
-                        type="text" 
-                        id="productNote" 
-                        placeholder="Ex: Caixa reserva embaixo, validade próxima..." 
-                        class="w-full px-3.5 py-2 rounded-xl border-2 border-slate-200 focus:border-gbPink-400 focus:outline-none text-sm"
-                    >
-                </div>
-
-                <!-- Rodapé de Botões -->
-                <div class="flex items-center justify-between pt-3 border-t-2 border-slate-100 gap-2">
-                    <button 
-                        type="button" 
-                        onclick="clearCurrentSlot()" 
-                        class="px-3.5 py-2.5 rounded-xl text-xs font-bold text-rose-600 bg-rose-50 hover:bg-rose-100 transition-colors cursor-pointer flex items-center gap-1.5"
-                    >
-                        <i class="fa-solid fa-trash-can"></i> Esvaziar
-                    </button>
-                    <div class="flex gap-2">
-                        <button 
-                            type="button" 
-                            onclick="closeEditModal()" 
-                            class="px-4 py-2.5 rounded-xl text-xs font-bold text-slate-600 bg-slate-100 hover:bg-slate-200 transition-colors cursor-pointer"
-                        >
-                            Cancelar
-                        </button>
-                        <button 
-                            type="submit" 
-                            class="px-5 py-2.5 rounded-xl text-xs font-bold text-white bg-gbPink-500 hover:bg-gbPink-600 shadow-md shadow-gbPink-500/30 transition-all cursor-pointer flex items-center gap-1.5"
-                        >
-                            <i class="fa-solid fa-check"></i> Salvar Caixa
-                        </button>
-                    </div>
-                </div>
-            </form>
-        </div>
-    </div>
-
-    <!-- Modal de Exportação / Backup -->
-    <div id="exportModal" class="fixed inset-0 z-50 hidden items-center justify-center bg-slate-900/60 backdrop-blur-sm p-4">
-        <div class="bg-white rounded-3xl max-w-md w-full p-6 shadow-2xl border-4 border-gbPink-400">
-            <div class="flex items-center justify-between pb-3 border-b border-slate-100">
-                <h2 class="font-display text-xl font-bold text-gbPink-600">Backup do Mapeamento</h2>
-                <button onclick="closeExportModal()" class="w-8 h-8 rounded-full bg-slate-100 text-slate-500 flex items-center justify-center cursor-pointer">
-                    <i class="fa-solid fa-xmark"></i>
-                </button>
-            </div>
-            <p class="text-sm text-slate-600 mt-3">
-                Os dados dos 4 freezers e da cozinha ficam salvos neste navegador. Para enviar o mapa para outro aparelho da loja, copie o código abaixo:
-            </p>
-            <textarea id="backupJsonArea" rows="4" class="w-full mt-3 p-3 text-xs font-mono bg-slate-50 border-2 border-slate-200 rounded-xl focus:outline-none focus:border-gbPink-400"></textarea>
-            <div class="flex flex-wrap justify-between gap-2 mt-4">
-                <button onclick="copyBackupData()" class="px-4 py-2 bg-gbPink-400 hover:bg-gbPink-500 text-white text-sm font-semibold rounded-xl cursor-pointer">
-                    <i class="fa-solid fa-copy mr-1"></i> Copiar Código
-                </button>
-                <button onclick="importBackupData()" class="px-4 py-2 bg-gbPink-600 hover:bg-gbPink-700 text-white text-sm font-semibold rounded-xl cursor-pointer">
-                    <i class="fa-solid fa-upload mr-1"></i> Restaurar Código
-                </button>
-            </div>
-        </div>
-    </div>
-
-    <!-- Notificação Toast Customizada -->
-    <div id="toast" class="fixed bottom-5 right-5 z-50 transform translate-y-20 opacity-0 transition-all duration-300 pointer-events-none">
-        <div class="bg-slate-900 text-white px-5 py-3 rounded-2xl shadow-xl border-2 border-gbPink-400 flex items-center gap-3 text-sm font-medium">
-            <i class="fa-solid fa-circle-check text-gbPink-400 text-lg"></i>
-            <span id="toastMessage">Ação realizada!</span>
-        </div>
-    </div>
-
-    <!-- Link para o seu arquivo JavaScript separado -->
-    <script src="script.js"></script>
-</body>
-</html>
+                        class="sm:col-span-2 lg:col-span-1 px-5 py-3 sm:py-2.5 bg-gbPink-500 hover:bg-gbPink-600 active:scale-95 text-white font-bold text-sm
